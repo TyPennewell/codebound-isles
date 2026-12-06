@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codebound Isles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright storybook island you explore, with a coder's codex for every fight
+   IDEA a fantasy RPG field screen: the 3D world fills the window, framed HUD plates sit on its corners
+   PICTURE the live 3D island itself, with sheep, slimes, wolves, skeletons and a dragon on its volcano
+   COLOUR one fixed world: midnight-ink panels, parchment text, gold for the hero, mint for passing code, ember red for damage
+   TYPE MedievalSharp for names and titles, Atkinson Hyperlegible for reading, JetBrains Mono for code
+   LAYOUT world full-bleed; HUD in the corners; dialogs and battles as a right-hand codex on laptops, a bottom sheet on phones */
+:root{color-scheme:dark;--ink:#121626;--ink2:#1b2138;--ink3:#252c4a;--line:#3c4672;--text:#f3ecd8;--muted:#b6b0a0;--gold:#f2c14e;--on-gold:#1d1606;--mint:#5fd3a7;--ember:#ff6b5b;--sky:#9fd3ea;
+--disp:"MedievalSharp","Palatino Linotype",Georgia,serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#0c0f1c;color:var(--text);font:16px/1.5 var(--body)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.plate{background:color-mix(in srgb,var(--ink) 88%,transparent);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud>*{pointer-events:auto}
+.stats{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:10px 14px;display:grid;gap:6px;min-width:220px}
+.hearts{font-size:22px;letter-spacing:2px;color:var(--ember);line-height:1}
+.hearts .e{color:#4a3a46}
+.lvl{display:flex;align-items:center;gap:8px;font-size:14px}
+.lvl b{font-family:var(--disp);font-size:18px;color:var(--gold);font-weight:400}
+.xpbar{flex:1;height:7px;background:var(--ink3);border-radius:5px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .4s}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.coin{color:var(--gold);font-weight:700}
+.chip{border:1px solid var(--line);background:var(--ink2);border-radius:999px;padding:3px 10px;font-size:13px}
+button.chip:hover{border-color:var(--gold)}
+.tracker{position:absolute;left:max(12px,env(safe-area-inset-left));top:150px;max-width:280px;padding:10px 14px;font-size:14px}
+.tracker h3{margin:0 0 4px;font-family:var(--disp);font-weight:400;color:var(--gold);font-size:17px}
+.tracker p{margin:0}
+.tracker .side{margin-top:6px;color:var(--muted);font-size:13px}
+.mapwrap{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));padding:8px;display:grid;gap:6px;justify-items:center}
+#minimap{width:160px;height:160px;border-radius:8px;display:block}
+.prompt{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);padding:8px 16px;font-weight:700;white-space:nowrap}
+.prompt kbd{font-family:var(--mono);background:var(--gold);color:var(--on-gold);border-radius:5px;padding:1px 7px;margin-right:6px}
+.dock{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dock button{min-height:44px;padding:8px 14px}
+.btn{background:var(--ink2);border:1.5px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:700}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.btn.gold:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 20px;font-family:var(--disp);font-size:24px;color:var(--gold);pointer-events:none;text-align:center;transition:opacity .4s}
+.label{position:fixed;transform:translate(-50%,-100%);pointer-events:none;font-size:13px;font-weight:700;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap;text-align:center;line-height:1.1}
+.label .mk{display:block;font-family:var(--disp);font-size:26px;color:var(--gold)}
+.dmg{position:fixed;pointer-events:none;font-family:var(--disp);font-size:30px;text-shadow:0 2px 0 #000;transition:transform 1s ease-out,opacity 1s ease-in}
+/* side codex panel */
+.codex{background:var(--ink);position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px));display:flex;flex-direction:column;overflow:hidden;z-index:5}
+.codex.wide{width:min(980px,calc(100% - 24px))}
+.cx-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cx-head h2{margin:0;font-family:var(--disp);font-weight:400;font-size:26px;line-height:1.1;color:var(--gold)}
+.cx-head .sub{font-size:13px;color:var(--muted)}
+.cx-head .x{margin-left:auto}
+.cx-body{padding:16px;overflow:auto;flex:1;display:grid;gap:14px;align-content:start}
+.portrait{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--line)}
+.say{margin:0;font-size:16.5px}
+.say+.say{margin-top:-4px}
+pre.code{margin:0;background:#0b0e1a;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13.5px/1.55 var(--mono);overflow-x:auto;white-space:pre}
+.q{font-size:18px;font-weight:700;margin:0}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px 1fr;align-items:baseline;text-align:left;background:var(--ink2);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:14px}
+.opt .k{font-family:var(--body);color:var(--muted);font-weight:700;font-size:13px}
+.opt:not(:disabled):hover{border-color:var(--gold)}
+.opt.right{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 18%,var(--ink2))}
+.opt.wrong{border-color:var(--ember);border-style:dashed}
+.opt:disabled{cursor:default}
+.why{padding:10px 12px;border-left:4px solid var(--gold);background:var(--ink2);border-radius:0 8px 8px 0}
+.why.bad{border-color:var(--ember)} .why.good{border-color:var(--mint)}
+.foe{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.pips{display:flex;gap:4px}
+.pips i{width:16px;height:10px;border-radius:3px;background:var(--ember)}
+.pips i.off{background:var(--ink3)}
+.langtag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gold);color:var(--on-gold)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.ed{background:#0b0e1a;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ed-bar{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ed-bar .f{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ed-bar .sp{flex:1}
+.ed-bar select{background:var(--ink2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:14px}
+.ed-in{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.gut{padding:10px 6px 10px 10px;font:13.5px/1.55 var(--mono);color:#5c6488;text-align:right;white-space:pre;user-select:none;overflow:hidden}
+.ed textarea{background:transparent;border:0;color:var(--text);font:13.5px/1.55 var(--mono);padding:10px 12px 10px 6px;min-height:300px;resize:vertical;white-space:pre;overflow:auto;tab-size:4;outline:none;width:100%;caret-color:var(--gold)}
+.out{border-top:1px solid var(--line);padding:8px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;max-height:180px;overflow:auto;color:var(--text)}
+.out .err{color:var(--ember)}
+.tests{display:grid;gap:4px;font:13px/1.45 var(--mono)}
+.tests .ok{color:var(--mint)} .tests .no{color:var(--ember)}
+.task{font-size:16px} .task code,.say code,.why code{font-family:var(--mono);font-size:.9em;background:var(--ink3);padding:0 4px;border-radius:4px}
+.sage{background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.sage p{margin:0 0 8px} .sage p:last-child{margin:0}
+.sage pre{margin:6px 0;background:#0b0e1a;padding:8px;border-radius:6px;overflow-x:auto;font:13px/1.5 var(--mono)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.item .t{font-weight:700} .item small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.done{color:var(--mint)}
+.taskbox{display:grid;gap:8px;background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.taskbox .langtag{justify-self:start}
+.taskbox .task{margin:0}
+.loop{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:2px}
+.loop b{color:var(--text)}
+.grade{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.gscore{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:3px solid var(--ember);line-height:1}
+.gscore.good{border-color:var(--mint)}
+.gscore b{font-family:var(--disp);font-weight:400;font-size:28px}
+.gscore span{font-size:11px;color:var(--muted)}
+.fixes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px}
+.fx{font-size:14.5px;color:var(--text);background:#0b0e1a;border-left:3px solid var(--gold);padding:6px 8px;border-radius:0 6px 6px 0;margin-top:4px}
+.fx code{font-family:var(--mono);font-size:.9em}
+.ln{font-family:var(--mono);font-size:12px;background:var(--gold);color:var(--on-gold);border-radius:4px;padding:0 5px}
+/* title */
+#title{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:16px;background:linear-gradient(180deg,rgba(12,15,28,.15),rgba(12,15,28,.7) 60%,rgba(12,15,28,.92))}
+.tcard{width:min(760px,100%);display:grid;gap:16px;text-align:left}
+.tcard h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(44px,9vw,84px);line-height:.95;color:var(--gold);text-shadow:0 3px 0 #000,0 0 30px rgba(242,193,78,.35)}
+.tcard p{margin:0;max-width:60ch;font-size:17px}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mode{text-align:left;background:var(--ink2);border:1.5px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px}
+.mode b{font-family:var(--disp);font-weight:400;font-size:22px;color:var(--gold)}
+.mode span{font-size:13px;color:var(--muted)}
+.mode.on{border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.keys{font-size:13px;color:var(--muted)}
+.keys kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--text)}
+/* touch */
+#stick{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:2px solid var(--line);background:rgba(18,22,38,.45);touch-action:none}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:var(--gold);opacity:.85}
+#actBtn{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 64px);width:76px;height:76px;border-radius:50%;font-weight:700}
+@media(max-width:720px){
+ .codex{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:min(78%,640px)}
+ .codex.wide{width:auto;top:max(8px,env(safe-area-inset-top));height:auto}
+ .tracker{top:auto;bottom:150px;max-width:220px;font-size:13px}
+ #minimap{width:84px;height:84px}
+ .stats{min-width:0;max-width:calc(100% - 130px);padding:8px 10px}
+ .mapwrap{padding:5px}
+ .row{gap:6px 10px}
+ .hearts{font-size:18px}
+ .toast{font-size:18px;max-width:calc(100% - 32px);white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="3D island. Move with W A S D or the arrow keys, drag to turn the camera, Space to talk or fight."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div class="stats plate">
+    <div class="hearts" id="hHearts"></div>
+    <div class="lvl"><b id="hLvl">Lv 1</b><div class="xpbar"><i id="hXp"></i></div></div>
+    <div class="row"><span class="coin" id="hCoins">0 coins</span><span id="hWeapon">Wooden Sword</span><button class="chip" id="hPot" title="Drink a potion (H)">Potions: 1</button></div>
+  </div>
+  <div class="tracker plate" id="tracker"></div>
+  <div class="mapwrap plate"><canvas id="minimap" width="320" height="320"></canvas><button class="chip" id="modeChip" title="Change language">Java</button></div>
+  <div class="prompt plate" id="prompt" hidden></div>
+  <div class="dock"><button class="btn" id="bQuests">Quests <span class="keys">(Q)</span></button><button class="btn" id="bBook">Spellbook <span class="keys">(B)</span></button></div>
+</div>
+<div id="stick" hidden><i></i></div>
+<button class="btn gold" id="actBtn" hidden>Act</button>
+<div class="toast plate" id="toast" hidden></div>
+<section class="codex plate" id="codex" hidden aria-live="polite"></section>
+<div id="title">
+  <div class="tcard">
+    <h1>Codebound Isles</h1>
+    <p>The island's monsters are made of code. Walk the island, take quests from the villagers, and beat every sheep, slime, wolf, skeleton and finally Null the Dragon by writing real programs from scratch. Every fight is a coding demo: write it, get graded, fix it, win.</p>
+    <div class="modes" id="modes"></div>
+    <div class="row"><button class="btn gold" id="startBtn">Start adventure</button><button class="btn" id="resetBtn" hidden>New game</button><span class="keys" id="saveNote"></span></div>
+    <p class="keys"><kbd>W A S D</kbd> or arrows move · <kbd>Shift</kbd> run · drag to turn the camera · scroll to zoom · <kbd>Space</kbd> talk / fight · <kbd>H</kbd> potion · <kbd>Q</kbd> quests · <kbd>B</kbd> spellbook</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="javart.js"></script>
+<script src="data.js"></script>
+<script src="challenges.js"></script>
+<script src="codegen.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
