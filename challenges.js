@@ -43,7 +43,10 @@ const MOB_CHALLENGES = {
     hint: "Check the length first. Java: s.substring(0, 1). Python: s[0]. JavaScript: s[0].", tests: [[[""], ""], [["slime"], "s"], [["A"], "A"]] },
   { fn: "absValue", p: [["n", "int"]], ret: "int", title: "Distance from zero",
     task: "Write <code>absValue(n)</code> that returns n without its minus sign, using an <code>if</code> (no Math.abs).",
-    hint: "If n is negative, return -n. Otherwise return n.", tests: [[[-5], "5"], [[5], "5"], [[0], "0"]] }
+    hint: "If n is negative, return -n. Otherwise return n.", tests: [[[-5], "5"], [[5], "5"], [[0], "0"]] },
+  { fn: "canAfford", p: [["coins", "int"], ["price", "int"]], ret: "boolean", title: "Can I afford it?",
+    task: "Write <code>canAfford(coins, price)</code> that returns <code>true</code> if you have enough coins to buy something that costs <code>price</code>.",
+    hint: "Having exactly the price is enough. Use >=, not >.", tests: [[[50, 30], "true"], [[10, 30], "false"], [[30, 30], "true"], [[0, 0], "true"], [[0, 1], "false"]] }
  ],
  wolf: [
   { fn: "sumTo", p: [["n", "int"]], ret: "int", title: "Sum 1 to n",
