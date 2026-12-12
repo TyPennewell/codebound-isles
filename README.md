@@ -23,6 +23,10 @@ The game idea is mine: an RPG where you have to write code to beat each monster.
 - **Rewards:** coins, XP, levels, better weapons, and potions
 - **Saves your progress** in your browser
 
+## Coming soon: final exam update
+
+I have a final exam coming up, so I'll be adjusting the game to fit the topics on my final exam review. The monsters' coding challenges will change to match what the review covers, so playing the game doubles as studying for the final.
+
 ## Good to know
 
 - The 3D graphics use three.js, loaded from the internet, so you need a connection.
