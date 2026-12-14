@@ -1,4 +1,4 @@
-/* Code Path Java engine: a teaching interpreter for intro-level Java.
+/* Codebound Isles Java engine: a teaching interpreter for intro-level Java.
    JavaRT() returns { run(source, stdin, opts) } -> { out, err, kind }
    kind: "compile" | "runtime" | "timeout" | undefined */
 function JavaRT() {
@@ -17,7 +17,7 @@ class CompileError extends Error { constructor(line, msg) { super(msg); this.lin
 class JThrow { constructor(type, msg, line, obj) { this.type = type; this.msg = msg; this.line = line; this.obj = obj; } }
 class Timeout { }
 const cerr = (line, msg) => { throw new CompileError(line, msg); };
-const unsupported = (line, what) => cerr(line, "this Java feature isn't supported in the browser runner yet: " + what + "\n  (Run Code Path on localhost to use the full Java compiler.)");
+const unsupported = (line, what) => cerr(line, "this Java feature isn't supported in the browser runner yet: " + what + "\n  (Try writing it a simpler way, or switch your answer language to Python or JavaScript.)");
 
 /* ---------- tokenizer ---------- */
 function tokenize(src) {
